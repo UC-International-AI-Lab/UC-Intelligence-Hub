@@ -1,0 +1,264 @@
+<h1 style="color:red;">TEST VERSION</h1>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AI Tool</title>
+
+    <!-- MARKED library -->
+    <script src="https://cdn.jsdelivr.net"></script>
+
+    <!-- Leaflet Map Library -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        body {
+            font-family: "Inter", Arial, sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .uc-header-bar {
+            width: 100%;
+            background: #E00122;
+            color: white;
+            padding: 16px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .left-panel h2,
+        .right-panel h3,
+        .header-title {
+            text-align: center;
+        }
+
+        .page {
+            width: 95%;
+            max-width: 1800px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            margin-top: 20px;
+        }
+
+        .header img {
+            width: 40%;
+            border-radius: 12px;
+            margin: 0 auto 10px auto;
+            display: block;
+        }
+
+        .header-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: #E00122;
+            margin-bottom: 20px;
+        }
+
+        .container {
+            width: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            margin-top: 10px;
+            border-top: 5px solid #E00122;
+            display: flex;
+            gap: 25px;
+        }
+
+        .left-panel,
+        .right-panel {
+            flex: 1;
+            min-width: 0;
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e5e5e5;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        #userInput {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid #bbb;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #E00122;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #b8001c;
+        }
+
+        .small-btn {
+            width: 45%;
+            padding: 10px;
+            font-size: 14px;
+            background: #E00122;
+        }
+
+        #chatWindow {
+            margin-top: 15px;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 10px;
+            height: 500px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        #chatWindow .user {
+            background: #E00122;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 10px;
+            align-self: flex-end;
+            max-width: 80%;
+        }
+
+        #chatWindow .ai {
+            background: #f1f1f1;
+            color: #333;
+            padding: 10px 14px;
+            border-radius: 10px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+
+        #map {
+            height: 600px;
+            width: 100%;
+            border-radius: 12px;
+            border: 2px solid #ddd;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+        }
+
+        .footer {
+            margin-top: 25px;
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+            padding-top: 10px;
+            border-top: 2px solid #E00122;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="uc-header-bar">
+        University of Cincinnati
+    </div>
+
+    <div class="page">
+
+        <div class="header">
+            <img src="/static/uclogo.png" alt="UC Logo">
+            <div class="header-title">University Partnership AI Tool</div>
+        </div>
+
+        <div class="container">
+
+            <div class="left-panel">
+                <h2>AI Chat</h2>
+
+                <hr>
+
+                <h3>Upload MoveON CSV</h3>
+                <input id="csvFile" type="file" accept=".csv">
+                <button class="small-btn" onclick="uploadCSV()">Upload CSV</button>
+                <div id="csvStatus" style="margin-top:6px; font-size:13px; font-weight: bold;"></div>
+
+                <h3>Upload Notes File</h3>
+                <input id="notesFile" type="file" accept=".txt">
+                <button class="small-btn" onclick="uploadNotes()">Upload Notes</button>
+                <div id="notesStatus" style="margin-top:6px; font-size:13px; font-weight: bold;"></div>
+
+                <h3>Upload Agreement PDF</h3>
+                <input id="pdfFile" type="file" accept=".pdf">
+                <button class="small-btn" onclick="uploadPDF()">Upload PDF</button>
+                <div id="pdfStatus" style="margin-top:6px; font-size:13px; font-weight: bold;"></div>
+
+                <div style="text-align: center; background: #fff5f5; padding: 15px; border-radius: 8px; border: 1px dashed #cc0000; margin: 20px 0;">
+                    <button id="syncBtn" style="background: #cc0000; width: 80%; font-weight: bold; color: white; border: none; cursor: pointer; padding: 12px; border-radius: 6px;" onclick="triggerSync()">
+                        SYNC AI DATABASE (Update Memory)
+                    </button>
+                    <div id="syncStatus" style="margin-top: 8px; font-size: 14px; font-weight: bold; color: #666;">
+                        Last Sync: Not yet synced
+                    </div>
+                </div>
+
+                <hr>
+
+                <div id="chatWindow"></div>
+                <input id="userInput" type="text" placeholder="Type your message...">
+                <button style="background: #000; font-weight: bold; width: 100%;" onclick="sendMessage()">Send Message</button>
+            </div>
+
+            <div class="right-panel">
+                <h3>Global Partnership Map</h3>
+                <div id="map"></div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            © 2026 University of Cincinnati — Partnership AI Tool
+        </div>
+
+    </div>
+
+    <!-- INLINE MAP SCRIPT FIRST -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        window.map = L.map('map').setView([20, 0], 2);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.de/tiles/osmde/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(window.map);
+
+        L.marker([39.1313, -84.5160]).addTo(window.map)
+            .bindPopup("University of Cincinnati");
+
+        // this is defined in script.js
+        if (typeof loadInstitutionsOnMap === "function") {
+            loadInstitutionsOnMap();
+        } else {
+            console.error("loadInstitutionsOnMap is not defined");
+        }
+    });
+    </script>
+
+    <!-- EXTERNAL SCRIPT LAST -->
+    <script src="/static/script.js"></script>
+
+</body>
+</html>
