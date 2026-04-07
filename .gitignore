@@ -1,0 +1,6 @@
+# Environment Variables
+.env
+
+# Temporary staging files
+tmp/
+testing/
