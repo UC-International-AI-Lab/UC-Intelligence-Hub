@@ -53,19 +53,19 @@ embeddings = OllamaEmbeddings(model="nomic-embed-text")
 
 # CSV category folders
 CSV_CATEGORY_FOLDERS = [
-    ("institutionsinternal", "csv_institutions_internal"),
-    ("contactsinternal", "csv_contacts_internal"),
-    ("institutions", "csv_institutions"),
-    ("contacts", "csv_contacts"),
-    ("relations", "csv_relations"),
+    ("institutionsinternal", "data/csv_institutions_internal"),
+    ("contactsinternal", "data/csv_contacts_internal"),
+    ("institutions", "data/csv_institutions"),
+    ("contacts", "data/csv_contacts"),
+    ("relations", "data/csv_relations"),
 ]
 
 # Ensure directories exist
 for _, folder in CSV_CATEGORY_FOLDERS:
     os.makedirs(folder, exist_ok=True)
 
-os.makedirs("notes_storage", exist_ok=True)
-os.makedirs("pdf_storage", exist_ok=True)
+os.makedirs("data/notes_storage", exist_ok=True)
+os.makedirs("data/pdf_storage", exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # 0. Serve Frontend
@@ -87,11 +87,11 @@ def get_hard_counts(query: str) -> str:
 
     # Determine which folder to search
     if any(x in query_l for x in ["contact", "person"]):
-        target_folders = ["csv_contacts"]
+        target_folders = ["data/csv_contacts"]
     elif any(x in query_l for x in ["institution", "university"]):
-        target_folders = ["csv_institutions"]
+        target_folders = ["data/csv_institutions"]
     else:
-        target_folders = ["csv_relations"]
+        target_folders = ["data/csv_relations"]
 
     # Extract search keywords
     words = query_l.split()
@@ -186,15 +186,15 @@ def sync_database():
     # -----------------------------------------------------------------------
     # 2. Agreement PDFs
     # -----------------------------------------------------------------------
-    if os.path.exists("pdf_storage"):
-        for filename in os.listdir("pdf_storage"):
+    if os.path.exists("data/pdf_storage"):
+        for filename in os.listdir("data/pdf_storage"):
             if not filename.endswith(".pdf"):
                 continue
 
             try:
                 print(f"Reading Agreement PDF: {filename}...")
                 result = doc_converter.convert(
-                    os.path.join("pdf_storage", filename)
+                    os.path.join("data/pdf_storage", filename)
                 )
                 text = result.document.export_to_markdown()
                 documents.append(f"SOURCE PDF: {filename}\n{text}")
@@ -243,9 +243,9 @@ def sync_database():
     # -----------------------------------------------------------------------
     # 4. Notes (PDF + TXT)
     # -----------------------------------------------------------------------
-    if os.path.exists("notes_storage"):
-        for filename in os.listdir("notes_storage"):
-            file_path = os.path.join("notes_storage", filename)
+    if os.path.exists("data/notes_storage"):
+        for filename in os.listdir("data/notes_storage"):
+            file_path = os.path.join("data/notes_storage", filename)
 
             # PDF notes
             if filename.endswith(".pdf"):
@@ -392,7 +392,7 @@ async def upload_csv(file: UploadFile = File(...)):
     target = next(
         (folder for key, folder in CSV_CATEGORY_FOLDERS
          if key in file.filename.lower()),
-        "csv_institutions",
+        "data/csv_institutions",
     )
 
     # Wipe old CSVs in the target folder
@@ -414,7 +414,7 @@ async def upload_csv(file: UploadFile = File(...)):
 @app.post("/upload_pdf")
 async def upload_pdf(file: UploadFile = File(...)):
     """Upload a PDF agreement file."""
-    folder = "pdf_storage"
+    folder = "data/pdf_storage"
     os.makedirs(folder, exist_ok=True)
 
     file_path = os.path.join(folder, file.filename)
@@ -427,7 +427,7 @@ async def upload_pdf(file: UploadFile = File(...)):
 @app.post("/upload_notes")
 async def upload_notes(file: UploadFile = File(...)):
     """Upload notes (PDF or TXT). Old notes are wiped first."""
-    folder = "notes_storage"
+    folder = "data/notes_storage"
     os.makedirs(folder, exist_ok=True)
 
     # Wipe old notes
@@ -478,10 +478,10 @@ def get_institutions():
     """Return cleaned institution coordinates for the map."""
     import re
 
-    folder = "csv_institutions"
+    folder = "data/csv_institutions"
 
     if not os.path.exists(folder):
-        return {"error": "csv_institutions folder not found", "data": []}
+        return {"error": "data/csv_institutions folder not found", "data": []}
 
     csv_files = [f for f in os.listdir(folder) if f.endswith(".csv")]
     if not csv_files:
