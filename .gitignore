@@ -1,0 +1,8 @@
+# Environment Variables
+.env
+
+# Temporary staging files
+tmp/
+testing/
+chroma_db/
+data/
